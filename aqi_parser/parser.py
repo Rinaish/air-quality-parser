@@ -106,7 +106,7 @@ def fetch_measurements(cursor, network) -> list[dict]:
             continue
 
         if payload.get('status') != 'ok':
-            # logger.warning('No info for station: %s', name)
+            # logger.info('No info for station: %s', name)
             continue
 
         st_info = payload.get('data', {})
@@ -119,6 +119,6 @@ def fetch_measurements(cursor, network) -> list[dict]:
         time.sleep(0.2)
 
     if sts_stale:
-        logger.warning('No recent data for %s %s stations', len(sts_stale), network)
+        logger.info('No recent data for %s %s stations', len(sts_stale), network)
 
     return sts_info
