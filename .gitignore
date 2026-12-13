@@ -15,6 +15,7 @@ Thumbs.db
 .env
 data/*
 migrate_backup
+downloaded_db
 
 migrate.py
 *.sh
