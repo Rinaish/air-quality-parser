@@ -66,20 +66,7 @@ cursor.execute('''
     )
     ''')
 
-
 st_data = fetch_stations()
-
-st_rows = [
-    (
-        coords_hash((st['lat'],st['lon'])),
-        st['uid'],
-        st['station']['name'],
-        st['lat'],
-        st['lon'],
-        'official' if st['uid'] > 0 else 'citizen'
-    )
-    for st in st_data
-]
 
 save_stations(cursor, loc_state_file, st_data)
 conn.commit()
