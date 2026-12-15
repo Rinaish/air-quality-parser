@@ -75,7 +75,7 @@ def fetch_stations():
         payload = fetch_by_bbox(BBOX)
     
     except Exception as e:
-        logger.error('Request error: %s', str(e))
+        logger.warning('Request error: %s', str(e))
         raise
 
     if payload.get('status') != 'ok':
@@ -102,7 +102,7 @@ def fetch_measurements(cursor, network) -> list[dict]:
             payload = fetch_by_uid(uid)
 
         except Exception as e:
-            logger.error('Request error for station %s: %s', name, str(e))    
+            logger.warning('Request error for station %s: %s', name, str(e))    
             continue
 
         if payload.get('status') != 'ok':
