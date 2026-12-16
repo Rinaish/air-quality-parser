@@ -1,6 +1,6 @@
 # AQI Moscow Tracker
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff)](#)
-[![SQLite](https://img.shields.io/badge/SQLite-%2307405e.svg?logo=sqlite&logoColor=white)](#)
+[![Postgres](https://img.shields.io/badge/Postgres-%23316192.svg?logo=postgresql&logoColor=white)](#)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=fff)](#)
 ![MIT License](https://img.shields.io/badge/MIT%20License-FFFAFA)
 
@@ -8,7 +8,7 @@
 
 - Сбор данных с 30 официальных и 50 частных станций измерения AQI (Air Quality Index) круглосуточно по расписанию.
 - Нормализация данных, разделение на официальные/частные станции, хеширование координат для связности.
-- Загрузка в SQLite с проверкой уникальности.
+- Загрузка в PostgreSQL с проверкой уникальности.
 - Логирование ошибок, автоматический перезапуск при сбоях, тесты на корректность парсинга.
 
 #### База данных
@@ -19,14 +19,14 @@
 
 ## Стек
 
-- Python 3.11 (Requests, Tenacity, Sqlite3)
-- Sqlite (Хранение)
+- Python 3.11 (Requests, Tenacity, PostgreSQL)
+- PostgreSQL (Хранение)
 - Docker (Автозапуск)
 - Supercronic (Расписание)
 
 ## Структура
 
-AQICN API --> collector (Supercronic) --> SQLite (volume)
+AQICN API --> collector (Supercronic) --> PostgreSQL (volume)
 
 ## Примеры
 _Станции получены в пределах заданного bbox в запросе. Border Box для Москвы: `latlng=55.57,37.35,55.92,37.85`.<br>_
