@@ -1,16 +1,16 @@
-import sqlite3
+import psycopg2
 import logging
 from logger import setup_logger
 from aqi_parser.parser import fetch_measurements, fetch_stations, is_stations_stale
 from aqi_parser.db import save_measurement_official, save_measurement_citizen, save_stations
-from aqi_parser.config import DB_PATH, STATE_FILE
+from aqi_parser.config import get_db_dsn, STATE_FILE
 
 logger = logging.getLogger('aqi_parser.run')
 
 def run():
     setup_logger()
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = psycopg2.connect(get_db_dsn())
     cursor = conn.cursor()
     
     if is_stations_stale():

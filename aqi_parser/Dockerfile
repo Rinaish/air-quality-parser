@@ -6,7 +6,6 @@ COPY aqi_parser/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY aqi_parser/ ./aqi_parser/
 COPY logger.py .
-COPY init_db.py .
 
 # Latest releases available at https://github.com/aptible/supercronic/releases
 ENV SUPERCRONIC_URL=https://github.com/aptible/supercronic/releases/download/v0.2.49/supercronic-linux-amd64 \
@@ -26,4 +25,4 @@ RUN curl -fsSLO "$SUPERCRONIC_URL" \
 COPY aqi_parser/crontab /app/crontab
 
 # CMD ["supercronic", "/app/crontab"]
-CMD ["sh", "-c", "python init_db.py && supercronic /app/crontab"]
+CMD ["sh", "-c", "python -m aqi_parser.init_pg_db && supercronic /app/crontab"]
