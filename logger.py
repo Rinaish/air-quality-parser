@@ -1,5 +1,6 @@
 import logging.config
 
+
 def setup_logger(level: str = 'INFO'):
     logging.config.dictConfig(
         {
@@ -7,7 +8,7 @@ def setup_logger(level: str = 'INFO'):
             'disable_existing_loggers': False,
             'formatters': {
                 'default': {
-                    'format': f'%(asctime)s - %(levelname)s - %(name)s:%(lineno)s - %(message)s'
+                    'format': '%(asctime)s - %(levelname)s - %(name)s:%(lineno)s - %(message)s'
                 }
             },
             'handlers': {

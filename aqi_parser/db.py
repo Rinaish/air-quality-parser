@@ -1,7 +1,8 @@
 import hashlib
-import logging
 import json
+import logging
 from datetime import datetime
+
 from aqi_parser.config import MSC_TZ
 
 logger = logging.getLogger(__name__)

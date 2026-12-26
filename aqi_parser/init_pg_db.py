@@ -1,10 +1,12 @@
-import psycopg2
 import logging
 from pathlib import Path
-from logger import setup_logger
+
+import psycopg2
+
 from aqi_parser.config import get_db_dsn
 from aqi_parser.db import save_stations
 from aqi_parser.parser import fetch_stations
+from logger import setup_logger
 
 logger = logging.getLogger('aqi_parser.init_pg_db')
 

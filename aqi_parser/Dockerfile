@@ -24,5 +24,4 @@ RUN curl -fsSLO "$SUPERCRONIC_URL" \
 
 COPY aqi_parser/crontab /app/crontab
 
-# CMD ["supercronic", "/app/crontab"]
 CMD ["sh", "-c", "python -m aqi_parser.init_pg_db && supercronic /app/crontab"]

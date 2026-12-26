@@ -1,11 +1,18 @@
-import psycopg2
 import logging
-from logger import setup_logger
+
+import psycopg2
+
+from aqi_parser.config import STATE_FILE, get_db_dsn
+from aqi_parser.db import (
+    save_measurement_citizen,
+    save_measurement_official,
+    save_stations,
+)
 from aqi_parser.parser import fetch_measurements, fetch_stations, is_stations_stale
-from aqi_parser.db import save_measurement_official, save_measurement_citizen, save_stations
-from aqi_parser.config import get_db_dsn, STATE_FILE
+from logger import setup_logger
 
 logger = logging.getLogger('aqi_parser.run')
+
 
 def run():
     setup_logger()

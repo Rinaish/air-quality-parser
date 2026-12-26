@@ -1,11 +1,18 @@
-import time
-import requests
 import json
 import logging
+import time
 from datetime import datetime
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+
+import requests
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_exponential,
+)
+
+from aqi_parser.config import BBOX, MSC_TZ, STATE_FILE, TOKEN
 from aqi_parser.db import get_stations
-from aqi_parser.config import TOKEN, MSC_TZ, STATE_FILE, BBOX
 
 logger = logging.getLogger(__name__)
 
@@ -82,7 +89,7 @@ def fetch_stations():
         raise RuntimeError(f"waqi error: {payload.get('message')}")
     
     stations = payload.get('data')
-    logger.info(f'Success, %d stations obtained', len(stations))
+    logger.info('Success, %d stations obtained', len(stations))
 
     return stations
 
@@ -101,8 +108,8 @@ def fetch_measurements(cursor, network) -> list[dict]:
         try:
             payload = fetch_by_uid(uid)
 
-        except Exception as e:
-            logger.warning('Request error for station %s: %s', name, str(e))    
+        except (requests.RequestException, ValueError) as e:
+            logger.warning('Request error for station %s: %s', name, e)    
             continue
 
         if payload.get('status') != 'ok':
