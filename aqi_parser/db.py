@@ -7,13 +7,14 @@ from aqi_parser.config import MSC_TZ
 
 logger = logging.getLogger(__name__)
 
+
 def coords_hash(coords: tuple[float, float]):
     """
     Args:
         coords: list or tuple - lat, lon
     """
-    key = f'{coords[0]:.3f}|{coords[1]:.3f}'
-    hash = hashlib.md5(key.encode('utf-8')).hexdigest()
+    key = f"{coords[0]:.3f}|{coords[1]:.3f}"
+    hash = hashlib.md5(key.encode("utf-8")).hexdigest()
     return hash
 
 
@@ -24,19 +25,19 @@ def parse_value(value):
 
 
 def round_time(m):
-        dt = datetime.fromisoformat(m['time']['s'])
-        return dt.strftime('%Y-%m-%d %H:00:00')
+    dt = datetime.fromisoformat(m["time"]["s"])
+    return dt.strftime("%Y-%m-%d %H:00:00")
 
 
 def save_stations(cursor, update_file, stations: list[dict]):
     st_rows = [
         (
-            coords_hash((st['lat'],st['lon'])),
-            st['uid'],
-            st['station']['name'],
-            st['lat'],
-            st['lon'],
-            'official' if st['uid'] > 0 else 'citizen'
+            coords_hash((st["lat"], st["lon"])),
+            st["uid"],
+            st["station"]["name"],
+            st["lat"],
+            st["lon"],
+            "official" if st["uid"] > 0 else "citizen",
         )
         for st in stations
     ]
@@ -48,10 +49,13 @@ def save_stations(cursor, update_file, stations: list[dict]):
     """
 
     cursor.executemany(query, st_rows)
-    logger.info('Stations saved: %s', cursor.rowcount)
+    logger.info("Stations saved: %s", cursor.rowcount)
 
     dt_now = datetime.now(MSC_TZ)
-    update_file.write_text(json.dumps({"updated_at": dt_now.isoformat()}, ensure_ascii=False), encoding='utf-8')
+    update_file.write_text(
+        json.dumps({"updated_at": dt_now.isoformat()}, ensure_ascii=False),
+        encoding="utf-8",
+    )
 
 
 def save_measurement_official(cursor, measurements: list[dict]):
@@ -59,18 +63,29 @@ def save_measurement_official(cursor, measurements: list[dict]):
     sts_map = dict(cursor.fetchall())
 
     def get(m, k):
-        return m['iaqi'].get(k, {}).get('v')
+        return m["iaqi"].get(k, {}).get("v")
 
     rows = [
         (
-            sts_map[coords_hash(m['city']['geo'])],
-            m['time']['s'],
-            parse_value(m['dominentpol']),
-            parse_value(m['aqi']),
-            get(m, 'pm25'), get(m, 'pm10'), get(m, 'no2'), get(m, 'o3'), get(m, 'co'), get(m, 'so2'),
-            get(m, 't'), get(m, 'h'), get(m, 'p'), get(m, 'dew'), get(m, 'w'), get(m, 'wg')
+            sts_map[coords_hash(m["city"]["geo"])],
+            m["time"]["s"],
+            parse_value(m["dominentpol"]),
+            parse_value(m["aqi"]),
+            get(m, "pm25"),
+            get(m, "pm10"),
+            get(m, "no2"),
+            get(m, "o3"),
+            get(m, "co"),
+            get(m, "so2"),
+            get(m, "t"),
+            get(m, "h"),
+            get(m, "p"),
+            get(m, "dew"),
+            get(m, "w"),
+            get(m, "wg"),
         )
-        for m in measurements if coords_hash(m['city']['geo']) in sts_map
+        for m in measurements
+        if coords_hash(m["city"]["geo"]) in sts_map
     ]
     if not rows:
         return 0
@@ -82,7 +97,7 @@ def save_measurement_official(cursor, measurements: list[dict]):
         ON CONFLICT (time, station_id) DO NOTHING
     """
     cursor.executemany(query, rows)
-    
+
     return cursor.rowcount
 
 
@@ -91,15 +106,16 @@ def save_measurement_citizen(cursor, measurements: list[dict]):
     sts_map = dict(cursor.fetchall())
 
     rows = [
-        (   
-            sts_map[coords_hash(m['city']['geo'])],
+        (
+            sts_map[coords_hash(m["city"]["geo"])],
             round_time(m),
-            parse_value(m['dominentpol']),
-            parse_value(m['aqi']),
-            m.get('iaqi', {}).get('pm25', {}).get('v'),
-            m.get('iaqi', {}).get('pm10', {}).get('v')
+            parse_value(m["dominentpol"]),
+            parse_value(m["aqi"]),
+            m.get("iaqi", {}).get("pm25", {}).get("v"),
+            m.get("iaqi", {}).get("pm10", {}).get("v"),
         )
-        for m in measurements if coords_hash(m['city']['geo']) in sts_map
+        for m in measurements
+        if coords_hash(m["city"]["geo"]) in sts_map
     ]
     if not rows:
         return 0
@@ -117,12 +133,12 @@ def save_measurement_citizen(cursor, measurements: list[dict]):
 
 
 def get_stations(cursor, network):
-    if network == 'official':
+    if network == "official":
         cursor.execute("SELECT uid, name FROM Station WHERE network = 'official'")
-    
-    elif network == 'citizen':
+
+    elif network == "citizen":
         cursor.execute("SELECT uid, name FROM Station WHERE network = 'citizen'")
     else:
         return []
-    
+
     return cursor.fetchall()

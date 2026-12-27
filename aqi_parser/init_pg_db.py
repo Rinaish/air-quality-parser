@@ -8,9 +8,9 @@ from aqi_parser.db import save_stations
 from aqi_parser.parser import fetch_stations
 from logger import setup_logger
 
-logger = logging.getLogger('aqi_parser.init_pg_db')
+logger = logging.getLogger("aqi_parser.init_pg_db")
 
-loc_state_file = Path('data/.stations_update.json')
+loc_state_file = Path("data/.stations_update.json")
 loc_state_file.parent.mkdir(parents=True, exist_ok=True)
 loc_state_file.touch(exist_ok=True)
 
@@ -19,7 +19,7 @@ cur = conn.cursor()
 
 
 def init_db():
-    cur.execute('''
+    cur.execute("""
     CREATE TABLE IF NOT EXISTS Station (
         id SERIAL PRIMARY KEY,
         coord_key TEXT UNIQUE,
@@ -29,9 +29,9 @@ def init_db():
         lon REAL,
         network TEXT
     )
-    ''')
+    """)
 
-    cur.execute('''
+    cur.execute("""
     CREATE TABLE IF NOT EXISTS AirOfficial (
         id SERIAL PRIMARY KEY,
         station_id INTEGER REFERENCES Station(id) ON DELETE CASCADE,
@@ -52,9 +52,9 @@ def init_db():
         wind_gust REAL,
         UNIQUE (time, station_id)
     )
-    ''')
+    """)
 
-    cur.execute('''
+    cur.execute("""
     CREATE TABLE IF NOT EXISTS AirCitizen (
         id SERIAL PRIMARY KEY,
         station_id INTEGER REFERENCES Station(id) ON DELETE CASCADE,
@@ -65,17 +65,17 @@ def init_db():
         pm10 REAL,
         UNIQUE (time, station_id)
     )
-    ''')
-    
-    # Получаем данные и сохраняем станции
+    """)
+
     st_data = fetch_stations()
-    save_stations(cur, loc_state_file, st_data) 
-    
+    save_stations(cur, loc_state_file, st_data)
+
     conn.commit()
     cur.close()
     conn.close()
 
+
 if __name__ == "__main__":
     setup_logger()
-    logger.info('Starting DB initialization')
+    logger.info("Starting DB initialization")
     init_db()

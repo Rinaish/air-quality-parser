@@ -30,21 +30,22 @@ def is_stations_stale(state_file=STATE_FILE, max_age_hours=24):
 
         if not updated_at:
             return True
-        
+
         dt = datetime.fromisoformat(updated_at)
         dt_now = datetime.now(MSC_TZ)
 
         return (dt_now - dt).total_seconds() / 3600 >= max_age_hours
 
-    else: return True
+    else:
+        return True
 
 
 def is_measurements_stale(st_info, max_age_hours=12):
-    meas_ts = st_info.get('time', {}).get('s')
+    meas_ts = st_info.get("time", {}).get("s")
 
     if meas_ts:
         meas_dt = datetime.fromisoformat(meas_ts).replace(tzinfo=MSC_TZ)
-        diff_dt = datetime.now(MSC_TZ)- meas_dt
+        diff_dt = datetime.now(MSC_TZ) - meas_dt
 
         return diff_dt.total_seconds() / 3600 >= max_age_hours
 
@@ -53,10 +54,13 @@ def is_measurements_stale(st_info, max_age_hours=12):
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=10),
     retry=retry_if_exception_type(requests.RequestException),
-    reraise=True
+    reraise=True,
 )
 def fetch_by_bbox(bbox) -> dict:
-    response = requests.get(f'https://api.waqi.info/map/bounds/?latlng={bbox}&networks=all&token={TOKEN}', timeout=20)
+    response = requests.get(
+        f"https://api.waqi.info/map/bounds/?latlng={bbox}&networks=all&token={TOKEN}",
+        timeout=20,
+    )
     response.raise_for_status()
     return response.json()
 
@@ -65,10 +69,12 @@ def fetch_by_bbox(bbox) -> dict:
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=10),
     retry=retry_if_exception_type(requests.RequestException),
-    reraise=True
+    reraise=True,
 )
 def fetch_by_uid(uid) -> dict:
-    response = requests.get(f'https://api.waqi.info/feed/@{uid}/?token={TOKEN}', timeout=20)
+    response = requests.get(
+        f"https://api.waqi.info/feed/@{uid}/?token={TOKEN}", timeout=20
+    )
     response.raise_for_status()
     return response.json()
 
@@ -80,16 +86,16 @@ def fetch_stations():
 
     try:
         payload = fetch_by_bbox(BBOX)
-    
+
     except Exception as e:
-        logger.warning('Request error: %s', str(e))
+        logger.warning("Request error: %s", str(e))
         raise
 
-    if payload.get('status') != 'ok':
+    if payload.get("status") != "ok":
         raise RuntimeError(f"waqi error: {payload.get('message')}")
-    
-    stations = payload.get('data')
-    logger.info('Success, %d stations obtained', len(stations))
+
+    stations = payload.get("data")
+    logger.info("Success, %d stations obtained", len(stations))
 
     return stations
 
@@ -109,15 +115,15 @@ def fetch_measurements(cursor, network) -> list[dict]:
             payload = fetch_by_uid(uid)
 
         except (requests.RequestException, ValueError) as e:
-            logger.warning('Request error for station %s: %s', name, e)    
+            logger.warning("Request error for station %s: %s", name, e)
             continue
 
-        if payload.get('status') != 'ok':
+        if payload.get("status") != "ok":
             # logger.info('No info for station: %s', name)
             continue
 
-        st_info = payload.get('data', {})
-        st_info.pop('forecast', None)
+        st_info = payload.get("data", {})
+        st_info.pop("forecast", None)
 
         if is_measurements_stale(st_info):
             sts_stale.append(st_info)
@@ -126,6 +132,6 @@ def fetch_measurements(cursor, network) -> list[dict]:
         time.sleep(0.2)
 
     if sts_stale:
-        logger.info('No recent data for %s %s stations', len(sts_stale), network)
+        logger.info("No recent data for %s %s stations", len(sts_stale), network)
 
     return sts_info
