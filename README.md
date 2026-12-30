@@ -61,8 +61,6 @@ docker compose up --build -d
 
 ---
 
-<br>
-
 # AQI Moscow Tracker
 
 ### Air Quality Monitoring ETL System (AQICN API)
